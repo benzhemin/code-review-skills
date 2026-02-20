@@ -1,0 +1,59 @@
+{
+  "skill_name": "review-branch",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Review my branch and put up a PR",
+      "expected_output": "Creates a draft PR, loads the Spring Boot review prompt, reviews changes with architecture-aware line-level findings, posts a GitHub review with inline comments, marks PR ready",
+      "files": [],
+      "expectations": [
+        "Detects the default branch using gh repo view",
+        "Computes the merge-base between default branch and HEAD",
+        "Pushes the branch if not already pushed",
+        "Creates a draft PR with gh pr create --draft",
+        "Captures the PR number from the output",
+        "Reads references/springboot-review-prompt.md to load the expert review persona and checklist",
+        "Adopts the senior backend engineer persona from the review prompt",
+        "Runs git diff to analyze changes between merge-base and HEAD",
+        "Reads changed files for full context (not just the diff)",
+        "Reviews code against Spring Boot-specific dimensions (architecture, JPA, security, etc.)",
+        "Categorizes findings by severity with production impact explanations",
+        "Posts a review via gh api with line-level comments",
+        "Each comment includes path, line, side:RIGHT, and a body with severity prefix and production impact",
+        "Marks the PR ready with gh pr ready",
+        "Reports the PR URL and finding summary to the user"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "I already have a PR open for this branch — can you review the code and add comments?",
+      "expected_output": "Detects existing PR, skips PR creation, loads Spring Boot review prompt, reviews code, posts inline comments on existing PR",
+      "files": [],
+      "expectations": [
+        "Checks for an existing PR on the current branch using gh pr list --head",
+        "Does NOT create a new PR since one already exists",
+        "Uses the existing PR number for posting comments",
+        "Reads the springboot-review-prompt.md reference for review dimensions",
+        "Performs the full Spring Boot code review (JPA/Hibernate, security, architecture, etc.)",
+        "Posts line-level review comments via gh api",
+        "Does not call gh pr ready if the PR was already not in draft state, OR calls it appropriately if it was draft"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Submit this branch for review",
+      "expected_output": "Full workflow: draft PR, expert Spring Boot review, inline comments, mark ready — handles the case where there are no issues gracefully",
+      "files": [],
+      "expectations": [
+        "Creates a draft PR targeting the auto-detected default branch",
+        "Loads the Spring Boot expert review prompt from references/",
+        "Performs code review using the 10 review dimensions from the prompt",
+        "If no issues found, posts a review with a clean summary acknowledging good patterns",
+        "If issues found, posts line-level comments with severity and production impact",
+        "The review summary mentions Spring Boot-specific observations (not just generic code quality)",
+        "Marks the PR as ready for review",
+        "Provides the user with the PR URL at the end"
+      ]
+    }
+  ]
+}

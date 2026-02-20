@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(bash /Users/sam/temp/empty/null/20260220_838b297a/.claude/skills/test-skill/scripts/run.sh)",
+      "Bash(python3:*)",
+      "Bash(git remote add:*)",
+      "Bash(git push:*)"
+    ]
+  }
+}
